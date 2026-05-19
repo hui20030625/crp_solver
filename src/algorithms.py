@@ -16,7 +16,7 @@ class Node:
             seq_index (int): 当前已出库的目标序列索引。
             g (int): 实际代价（从起点到当前状态发生的"翻箱"总步数）。
             h (float): 启发式代价（当前状态距离全部出库的预估步数）。
-            weight (float): 启发式函数的权重（用于 Weighted A*）。
+            weight (float): 启发式函数的参数（用于 Weighted A*）。
             parent (Optional['Node']): 父节点，用于寻路结束后回溯完整动作路径。
         """
         self.state = state

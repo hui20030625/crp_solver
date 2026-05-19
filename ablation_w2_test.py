@@ -10,7 +10,7 @@ from src.algorithms import run_a_star
 from src.heuristics import get_manual_heuristic
 
 def run_weight_sensitivity_analysis():
-    print("🚀 开始特征权重 w2 (优先级倒置) 的敏感性与消融实验...")
+    print("🚀 开始特征参数 w2 (优先级倒置) 的敏感性与消融实验...")
     bays, max_height, fill_rate = 5, 5, 0.7
     num_cnts = int(bays * max_height * fill_rate)
     
@@ -29,7 +29,7 @@ def run_weight_sensitivity_analysis():
     results_time = []
     results_cost = []
 
-    # 保持 A 和 C 权重不变，动态修改 B 权重进行测试
+    # 保持 A 和 C 参数不变，动态修改 B 参数进行测试
     original_b = Config.B_WEIGHT
     
     for w in test_weights:

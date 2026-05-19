@@ -9,7 +9,7 @@ from src.visualization import plot_evaluation_results
 
 def run_batch_evaluation(bays=5, max_height=5, fill_rate=0.7, num_tests=8):
     print(f"\n{'='*50}\n 开始【纯公平随机场景】压测 ({bays}x{max_height}, 满载率{fill_rate*100}%)...\n{'='*50}")
-    print(f"当前手动配置权重：\n f1 (阻碍) = {Config.A_WEIGHT}\n f2 (倒置) = {Config.B_WEIGHT}\n f3 (紧缺) = {Config.C_WEIGHT}\n")
+    print(f"当前手动配置参数：\n f1 (阻碍) = {Config.A_WEIGHT}\n f2 (倒置) = {Config.B_WEIGHT}\n f3 (紧缺) = {Config.C_WEIGHT}\n")
 
     results = {
         'Greedy': {'time': [], 'relocs': []},
