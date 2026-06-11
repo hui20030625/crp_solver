@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRP 学术规范流程图 - 走线终极优化版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#ffffff',       
+                primaryTextColor: '#000000',   
+                primaryBorderColor: '#000000', 
+                lineColor: '#000000',          
+                textColor: '#000000',
+                edgeLabelBackground: '#ffffff',
+                fontFamily: '"Times New Roman", "SimSun", serif', 
+                fontSize: '15px'
+            },
+            flowchart: { 
+                htmlLabels: true,
+                curve: 'linear', // 使用干脆的直线
+                nodeSpacing: 60, // 增加水平间距让回路线更清晰
+                rankSpacing: 50  // 垂直间距
+            }
+        });
+
+        function downloadSVG(containerId, filename) {
+            const container = document.getElementById(containerId);
+            const svg = container.querySelector('svg');
+            if (!svg) { alert("渲染中，请稍后..."); return; }
+            
+            const cloneSvg = svg.cloneNode(true);
+            cloneSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+            
+            // 纯白底板，防止透明发黑
+            const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            rect.setAttribute("width", "100%");
+            rect.setAttribute("height", "100%");
+            rect.setAttribute("fill", "white");
+            cloneSvg.insertBefore(rect, cloneSvg.firstChild);
+
+            const blob = new Blob([new XMLSerializer().serializeToString(cloneSvg)], {type: "image/svg+xml;charset=utf-8"});
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+    </script>
+    <style>
+        body { background-color: #f3f4f6; }
+        .chart-container { background: white; padding: 2rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .mermaid { display: flex; justify-content: center; overflow-x: auto; padding: 20px; }
+    </style>
+</head>
+<body class="font-sans p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-2xl font-bold mb-6 text-center">学术期刊规范版流程图</h1>
+
+        <div class="chart-container">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h2 class="text-lg font-bold">图 3：基础贪心算法 (Greedy Search Algorithm)</h2>
+                <button onclick="downloadSVG('greedy-chart', '图3_贪心算法.svg')" class="bg-black text-white px-4 py-2 rounded text-sm hover:bg-gray-800">📥 下载 SVG</button>
+            </div>
+            <div id="greedy-chart" class="mermaid">
+                flowchart TD
+                classDef default fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+                classDef cap fill:#fff,stroke:#000,stroke-width:1.5px,color:#000,rx:30,ry:30
+
+                Start(["开 始"]):::cap
+                GetTarget[识别优先出库目标箱]
+                CheckTop{目标箱在<br/>最顶层吗？}
+                Retrieve[执行出库动作]
+                CheckEnd{所有箱子<br/>已出库？}
+                FindLane[在未满巷道中寻找<br/>当前高度最低的巷道]
+                MovePossible{存在合法<br/>的落位巷道吗？}
+                Relocate[将上方阻碍箱<br/>移至该最低巷道]
+                EndFail(["结 束 (无解)"]):::cap
+                EndSuccess(["结 束 (成功)"]):::cap
+
+                %% 核心优化：先画笔直的主干线索
+                Start --> GetTarget
+                GetTarget --> CheckTop
+                CheckTop -->|是| Retrieve
+                Retrieve --> CheckEnd
+                CheckEnd -->|是| EndSuccess
+
+                CheckTop -->|否| FindLane
+                FindLane --> MovePossible
+                MovePossible -->|是| Relocate
+                MovePossible -->|否| EndFail
+
+                %% 核心优化：把所有的“回溯环”放到最后定义，引擎就会从外侧干净利落地绕回去
+                Relocate --> CheckTop
+                CheckEnd -->|否| GetTarget
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h2 class="text-lg font-bold">图 4：经典 A* 算法 (Classic A* Search Algorithm)</h2>
+                <button onclick="downloadSVG('classic-chart', '图4_经典A星.svg')" class="bg-black text-white px-4 py-2 rounded text-sm hover:bg-gray-800">📥 下载 SVG</button>
+            </div>
+            <div id="classic-chart" class="mermaid">
+                flowchart TD
+                classDef default fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+                classDef cap fill:#fff,stroke:#000,stroke-width:1.5px,color:#000,rx:30,ry:30
+
+                Start(["开 始"]):::cap
+                CalcH[计算经典启发代价 h<br/>即上方阻碍箱数]
+                PushOpen[将状态压入 Open List]
+                PopMin[弹出总代价 f 最小的节点]
+                GenSuccessor[执行合法动作<br/>生成后继状态]
+                CheckVisited{新状态已被<br/>更优访问？}
+                CheckEnd{所有箱子<br/>已成功出库？}
+                End(["结 束"]):::cap
+
+                %% 先画主干
+                Start --> CalcH
+                CalcH --> PushOpen
+                PushOpen --> PopMin
+                PopMin --> GenSuccessor
+                GenSuccessor --> CheckVisited
+                CheckVisited -->|否| CheckEnd
+                CheckEnd -->|是| End
+
+                %% 最后画回溯
+                CheckVisited -->|是| GenSuccessor
+                CheckEnd -->|否| CalcH
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h2 class="text-lg font-bold">图 5：改进启发式 A* 算法 (Improved Heuristic A* Algorithm)</h2>
+                <button onclick="downloadSVG('heuristic-chart', '图5_改进A星.svg')" class="bg-black text-white px-4 py-2 rounded text-sm hover:bg-gray-800">📥 下载 SVG</button>
+            </div>
+            <div id="heuristic-chart" class="mermaid">
+                flowchart TD
+                classDef default fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+                classDef cap fill:#fff,stroke:#000,stroke-width:1.5px,color:#000,rx:30,ry:30
+
+                Start(["开 始"]):::cap
+                PopMin[弹出 Open List 代价最小节点<br/>并生成合法的后继状态]
+                CalcTitle[准备计算改进的多维特征启发代价]
+                
+                Eval1[评估特征 1：<br/>直接阻碍数]
+                Eval2[评估特征 2：<br/>全局优先级倒置]
+                Eval3[评估特征 3：<br/>空间紧缺度]
+                
+                SumH[计算各特征加权和<br/>更新启发代价 h 并压入列表]
+                CheckEnd{所有箱子<br/>已成功出库？}
+                End(["结 束"]):::cap
+
+                %% 主干分支
+                Start --> PopMin
+                PopMin --> CalcTitle
+                
+                CalcTitle --> Eval1
+                CalcTitle --> Eval2
+                CalcTitle --> Eval3
+                
+                Eval1 --> SumH
+                Eval2 --> SumH
+                Eval3 --> SumH
+                
+                SumH --> CheckEnd
+                CheckEnd -->|是| End
+
+                %% 最后的干净回溯
+                CheckEnd -->|否| PopMin
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
